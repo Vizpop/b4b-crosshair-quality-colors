@@ -19,7 +19,12 @@ Requirements
 ------------
 - Python 3
 - kismet-analyzer (UAssetAPI-based) to convert the .uasset to/from JSON
-- repak (or repak_b4b) to pack the V9 pak
+    https://github.com/trumank/kismet-analyzer
+    (built on UAssetAPI: https://github.com/atenfyr/UAssetAPI)
+- repak (or a B4B build of it) to pack a V9 pak with FrozenIndex
+    https://github.com/trumank/repak
+    If the upstream build cannot read or write B4B paks, use a community
+    B4B fork of repak.
 - base.json: SurvivorCrosshairs_WBP of the AlwaysOn build, converted with
     kismet-analyzer to-json <asset> -m <usmap> > base.json
 - B4B usmap mappings (4.25.0-1108676+Staging-GobiBuild-Gobi.usmap)
@@ -32,7 +37,9 @@ from your own installation:
 1) base.json - the master crosshair widget, converted to JSON
    - Extract the widget from the game paks, e.g. with repak:
        repak unpack "...\pakchunk35-WindowsNoEditor.pak" out
-     pakchunk35 is AES-encrypted; the community QuickBMS script
+     pakchunk35 is AES-encrypted; use QuickBMS
+     (http://aluigi.altervista.org/quickbms.htm) with the community B4B
+     script
      unreal_tournament_4_0.4.25d_back4blood.bms (with the preset AES key)
      extracts Gobi/Content/UI/Widgets/Ingame/HUD/Crosshairs/SurvivorCrosshairs_WBP
    - Convert it to JSON:
@@ -43,7 +50,8 @@ from your own installation:
 
 2) usmap mappings
    B4B 4.25 mappings (4.25.0-1108676+Staging-GobiBuild-Gobi.usmap), produced
-   with a UE4 dumper or the public B4B SDK project.
+   with a UE4 dumper or the public B4B SDK project:
+   https://github.com/LeafTT-NAN/Back4Blood_SDK_And_Dumper_B4B
 
 3) kismet-analyzer (UAssetAPI-based) and repak (V9 support).
 
