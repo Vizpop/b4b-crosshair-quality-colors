@@ -24,6 +24,32 @@ Requirements
     kismet-analyzer to-json <asset> -m <usmap> > base.json
 - B4B usmap mappings (4.25.0-1108676+Staging-GobiBuild-Gobi.usmap)
 
+Getting the inputs
+------------------
+This repository does not ship game assets, so three inputs must be obtained
+from your own installation:
+
+1) base.json - the master crosshair widget, converted to JSON
+   - Extract the widget from the game paks, e.g. with repak:
+       repak unpack "...\pakchunk35-WindowsNoEditor.pak" out
+     pakchunk35 is AES-encrypted; the community QuickBMS script
+     unreal_tournament_4_0.4.25d_back4blood.bms (with the preset AES key)
+     extracts Gobi/Content/UI/Widgets/Ingame/HUD/Crosshairs/SurvivorCrosshairs_WBP
+   - Convert it to JSON:
+       kismet-analyzer to-json SurvivorCrosshairs_WBP.uasset -m <usmap> > base.json
+   - Use the JSON from the AlwaysOn master build (the script expects the
+     14-statement master Tick). A vanilla asset converted the same way also
+     works.
+
+2) usmap mappings
+   B4B 4.25 mappings (4.25.0-1108676+Staging-GobiBuild-Gobi.usmap), produced
+   with a UE4 dumper or the public B4B SDK project.
+
+3) kismet-analyzer (UAssetAPI-based) and repak (V9 support).
+
+Point the four environment variables at these inputs, then the script runs
+end to end: inject bytecode -> serialize -> read back and verify -> pack.
+
 Environment variables (required)
 --------------------------------
   set B4B_USMAP=...\Mappings\4.25.0-1108676+Staging-GobiBuild-Gobi.usmap
