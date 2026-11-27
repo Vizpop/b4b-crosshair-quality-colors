@@ -1,0 +1,40 @@
+BUILDING palette_editor.exe
+===========================
+
+Requirements
+------------
+MinGW-w64 gcc + windres (tested with gcc 15.1.0).
+Nothing else - the program only uses Win32 API and standard C.
+
+Build
+-----
+  cd src
+  windres palette_editor.rc -O coff -o palette_editor_res.o
+  gcc -Os -s -mwindows -municode -static -o palette_editor.exe ^
+      palette_editor.c palette_editor_res.o -lcomdlg32 -lm -lshell32
+
+(-municode is needed because the entry point is wWinMain with wide strings.)
+
+Files
+-----
+  palette_editor.c          main source (Win32 GUI + JSON editing)
+  lang_strings.h            generated 15-language string table (do not edit)
+  palette_editor.rc         resource script: manifest + icon
+  palette_editor.manifest   Common-Controls v6 + PerMonitor DPI + supportedOS Win10
+  icon.ico                  application icon (16..256)
+
+Runtime
+-------
+The exe is statically linked and has no extra runtime files.
+It only needs Windows system DLLs (comdlg32 / gdi32 / user32 / shell32 /
+kernel32 + UCRT). Windows 10/11 include the UCRT; Windows 7 needs the
+UCRT update (KB2999226).
+
+Self-test
+---------
+  palette_editor.exe --selftest
+
+Copies PlayerSettingsGame.sav to %TEMP%\b4b_palette_c_selftest\,
+writes six test colors, reads them back, checks the second write returns
+"no change", and writes the result to selftest.log (exit code 0 = PASS).
+The real save file is not touched.

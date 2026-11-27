@@ -1,0 +1,6 @@
+*.exe
+*.o
+*.pak
+build/
+stage/
+__pycache__/

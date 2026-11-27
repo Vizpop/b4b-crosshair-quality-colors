@@ -1,0 +1,57 @@
+BUILDING THE CROSSHAIR PAK
+==========================
+
+build_palette_json.py rebuilds z_CrosshairQualityColors_P.pak from the
+master crosshair blueprint.
+
+What it does
+------------
+Takes the master SurvivorCrosshairs_WBP bytecode (base.json, produced from
+the "AlwaysOn" build) and injects a Tick that:
+  1. reads the held item's quality (AItem.GetItemRow().Quality)
+  2. looks up Quality0..Quality5 in
+     PlayerSettingsGame.colorBlindCustomColorPalette.groupMap
+  3. tints Dot / Left / Right / Top / Bottom with the found color
+  4. keeps the original spread logic (dot when spread <= 0, cross otherwise)
+Colors are never written back - the mod only reads them.
+
+Requirements
+------------
+- Python 3
+- kismet-analyzer (UAssetAPI-based) to convert the .uasset to/from JSON
+- repak (or repak_b4b) to pack the V9 pak
+- base.json: SurvivorCrosshairs_WBP of the AlwaysOn build, converted with
+    kismet-analyzer to-json <asset> -m <usmap> > base.json
+- B4B usmap mappings (4.25.0-1108676+Staging-GobiBuild-Gobi.usmap)
+
+Environment variables (required)
+--------------------------------
+  set B4B_USMAP=...\Mappings\4.25.0-1108676+Staging-GobiBuild-Gobi.usmap
+  set B4B_BASE_JSON=...\base.json
+  set KISMET_ANALYZER=...\kismet-analyzer.exe
+  set REPAK=...\repak_b4b.exe
+
+Run
+---
+  python build_quality_json.py
+
+Output
+------
+  build/SurvivorCrosshairs_WBP.uasset / .uexp   (intermediate)
+  z_CrosshairQualityColors_P.pak                 (V9, mount ../../../)
+
+Verification performed by the script
+-------------------------------------
+- serializes the modified asset, then reads it back
+- asserts Tick bytecode size equals the computed value (1319 bytes)
+- asserts every EX_Context.Offset matches its context expression length
+- lists the packed files via repak
+
+Notes
+-----
+- Map_Find must use EX_FinalFunction with an EX_LocalVariable out parameter
+  (matching the real call in New Blood's SG_ModSettingsV1). Using
+  EX_CallMath / EX_LocalOutVariable here crashes the game at load.
+- EX_NameConst is 13 bytes in serialized bytecode, not 9.
+- Two IsValid guards skip the whole block when the Pawn or the player
+  settings object is not ready (main menu / loading screens).
